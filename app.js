@@ -35,7 +35,16 @@
   let audioCtx = null;
   let audioUnlocked = false;
   let speechUnlocked = false;
+  let ttsAudioUnlocked = false;
   let cachedVoices = [];
+
+  const isIOSThirdParty = /CriOS|FxiOS|EdgiOS|OPiOS|Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+
+  // Persistent HTML5 Audio element for reliable mobile/iOS Chrome TTS
+  const ttsAudio = document.createElement('audio');
+  ttsAudio.setAttribute('playsinline', '');
+  ttsAudio.preload = 'auto';
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
@@ -76,9 +85,29 @@
       }
     } catch {}
 
-    // 3. Unlock Web Speech API on first user gesture (skip if tapping a button that speaks immediately)
-    const target = e && e.target && e.target.closest ? e.target.closest('#startGameBtn, #speakNormalBtn, #speakSlowBtn, #nextQuestionBtn, .exp-speak') : null;
-    if (!speechUnlocked && !target && 'speechSynthesis' in window) {
+    const target = e && e.target && e.target.closest ? e.target.closest('#startGameBtn, #speakNormalBtn, #speakSlowBtn, #nextQuestionBtn, .exp-speak, .review-speak-btn') : null;
+
+    // 3. Unlock persistent HTML5 <audio> element for iOS Chrome/Safari
+    if (!ttsAudioUnlocked && !target) {
+      try {
+        ttsAudio.src = SILENT_WAV;
+        ttsAudio.volume = 0;
+        const p = ttsAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            ttsAudioUnlocked = true;
+            ttsAudio.pause();
+            ttsAudio.volume = 1;
+          }).catch(() => {});
+        } else {
+          ttsAudioUnlocked = true;
+          ttsAudio.volume = 1;
+        }
+      } catch {}
+    }
+
+    // 4. Unlock Web Speech API on first user gesture (skip if tapping a button that speaks immediately)
+    if (!isIOSThirdParty && !speechUnlocked && !target && 'speechSynthesis' in window) {
       try {
         const primer = new SpeechSynthesisUtterance(' ');
         primer.lang = 'en-US';
@@ -138,16 +167,64 @@
     }
   }
 
-  // Speech Synthesis (mobile-safe)
+  // Online Audio TTS Player (works on iPhone Chrome / WKWebView & all mobile browsers)
+  function playAudioTTS(text, rate = 1.0) {
+    if (!text) return;
+    const encoded = encodeURIComponent(text.trim());
+    const primaryUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`;
+    const fallbackUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&q=${encoded}`;
+
+    ttsAudio.pause();
+    ttsAudio.volume = 1;
+    ttsAudio.defaultPlaybackRate = rate;
+    ttsAudio.playbackRate = rate;
+
+    let triedFallback = false;
+    ttsAudio.onerror = () => {
+      if (!triedFallback) {
+        triedFallback = true;
+        ttsAudio.src = fallbackUrl;
+        ttsAudio.playbackRate = rate;
+        ttsAudio.play().catch(() => {});
+      }
+    };
+
+    ttsAudio.src = primaryUrl;
+    ttsAudioUnlocked = true;
+    const p = ttsAudio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (!triedFallback) {
+          triedFallback = true;
+          ttsAudio.src = fallbackUrl;
+          ttsAudio.playbackRate = rate;
+          ttsAudio.play().catch(() => {});
+        }
+      });
+    }
+  }
+
+  // Hybrid Speech Synthesis (Audio TTS for iOS Chrome, Web Speech + Audio fallback elsewhere)
   let speakTimer = null;
+  let fallbackTimer = null;
   function speakText(text, rate = 1.0) {
-    if (!('speechSynthesis' in window) || !text) return;
-    const synth = window.speechSynthesis;
+    if (!text) return;
     if (speakTimer) {
       clearTimeout(speakTimer);
       speakTimer = null;
     }
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
 
+    // iOS Chrome / third-party iOS browsers have broken Web Speech API; use <audio> TTS directly
+    if (isIOSThirdParty || !('speechSynthesis' in window)) {
+      playAudioTTS(text, rate);
+      return;
+    }
+
+    const synth = window.speechSynthesis;
     const doSpeak = () => {
       if (synth.paused) synth.resume();
       const utter = new SpeechSynthesisUtterance(text);
@@ -159,12 +236,36 @@
         cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase() === 'en-us') ||
         cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith('en'));
       if (enVoice) utter.voice = enVoice;
-      // Keep reference to prevent mobile GC before utterance finishes
+
+      let started = false;
       window._activeUtterance = utter;
+
+      utter.onstart = () => {
+        started = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      };
+      utter.onerror = () => {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        if (!started) playAudioTTS(text, rate);
+      };
       utter.onend = () => {
         if (window._activeUtterance === utter) window._activeUtterance = null;
       };
+
       speechUnlocked = true;
+      fallbackTimer = setTimeout(() => {
+        if (!started) {
+          try { synth.cancel(); } catch {}
+          playAudioTTS(text, rate);
+        }
+      }, 450);
+
       synth.speak(utter);
     };
 
