@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語認證大挑戰｜低中高年級遊戲競賽平台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <span class="brand-icon">🏆</span>
+        <div class="brand-text">
+          <h1>英語認證大挑戰</h1>
+          <p>低・中・高年級 單字與句子競賽平台</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主選單">
+        <button class="nav-btn active" data-view="setup">🎮 競賽大廳</button>
+        <button class="nav-btn" data-view="explorer">📖 題庫預習</button>
+        <button class="nav-btn" data-view="leaderboard">🏅 榮譽榜</button>
+      </nav>
+
+      <div class="top-controls">
+        <button id="toggleSoundBtn" class="icon-pill active" title="切換音效">🔊 音效開</button>
+        <button id="toggleAutoSpeakBtn" class="icon-pill active" title="出題時自動朗讀英語">🗣️ 自動發音</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: SETUP / LOBBY -->
+    <main id="view-setup" class="view active">
+      <section class="hero-banner">
+        <div>
+          <span class="badge-pill">📚 完整收錄 600 題認證冊子（每級 200 單字＋200 例句）</span>
+          <h2>自訂你的專屬英語競賽</h2>
+          <p>自由挑選年級、編號範圍（例如 70–80）、題數與題型（單字／句子／都要），支援單人極速、雙人 PK 與課堂大螢幕搶答！</p>
+        </div>
+      </section>
+
+      <div class="setup-grid">
+        <!-- Card 1: Grade & Range -->
+        <section class="card">
+          <div class="card-header">
+            <span class="step-num">1</span>
+            <h3>選擇年級與題庫範圍</h3>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">年級選擇（可複選，至少選一項）</label>
+            <div class="grade-selector" id="gradeSelector">
+              <button type="button" class="grade-card" data-grade="low">
+                <span class="grade-emoji">🌱</span>
+                <span class="grade-title">低年級</span>
+                <span class="grade-sub">1–200 題</span>
+              </button>
+              <button type="button" class="grade-card" data-grade="mid">
+                <span class="grade-emoji">🚀</span>
+                <span class="grade-title">中年級</span>
+                <span class="grade-sub">1–200 題</span>
+              </button>
+              <button type="button" class="grade-card active" data-grade="high">
+                <span class="grade-emoji">👑</span>
+                <span class="grade-title">高年級</span>
+                <span class="grade-sub">1–200 題</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              題目編號範圍（1 – 200）
+              <span class="range-summary" id="rangePoolInfo">可用題目：22 題</span>
+            </label>
+            <div class="range-inputs">
+              <div class="num-box">
+                <span>起</span>
+                <input type="number" id="rangeStart" min="1" max="200" value="70" />
+              </div>
+              <span class="range-dash">至</span>
+              <div class="num-box">
+                <span>迄</span>
+                <input type="number" id="rangeEnd" min="1" max="200" value="80" />
+              </div>
+            </div>
+            <div class="quick-chips" id="quickRangeChips">
+              <button type="button" class="chip" data-start="1" data-end="50">1–50</button>
+              <button type="button" class="chip" data-start="51" data-end="100">51–100</button>
+              <button type="button" class="chip" data-start="101" data-end="150">101–150</button>
+              <button type="button" class="chip" data-start="151" data-end="200">151–200</button>
+              <button type="button" class="chip active" data-start="70" data-end="80">70–80</button>
+              <button type="button" class="chip" data-start="1" data-end="200">全部 1–200</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Content & Count -->
+        <section class="card">
+          <div class="card-header">
+            <span class="step-num">2</span>
+            <h3>挑選題型與題數</h3>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">出題內容</label>
+            <div class="segmented" id="contentTypeSelector">
+              <button type="button" class="seg-btn" data-type="word">🔤 只考單字</button>
+              <button type="button" class="seg-btn" data-type="sentence">💬 只考句子</button>
+              <button type="button" class="seg-btn active" data-type="both">✨ 都要（混合）</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              挑戰題數
+              <span class="range-summary" id="maxCountHint">上限 22 題</span>
+            </label>
+            <div class="count-row">
+              <input type="range" id="questionCountRange" min="1" max="22" value="10" />
+              <div class="num-box compact">
+                <input type="number" id="questionCountInput" min="1" max="600" value="10" />
+                <span>題</span>
+              </div>
+            </div>
+            <div class="quick-chips" id="quickCountChips">
+              <button type="button" class="chip" data-count="5">5 題</button>
+              <button type="button" class="chip active" data-count="10">10 題</button>
+              <button type="button" class="chip" data-count="15">15 題</button>
+              <button type="button" class="chip" data-count="20">20 題</button>
+              <button type="button" class="chip" data-count="all">範圍全部</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">出題順序</label>
+            <div class="segmented" id="orderSelector">
+              <button type="button" class="seg-btn active" data-order="random">🎲 隨機抽題</button>
+              <button type="button" class="seg-btn" data-order="sequential">📋 依編號順序</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Competition Mode & Quiz Format -->
+        <section class="card full-span">
+          <div class="card-header">
+            <span class="step-num">3</span>
+            <h3>競賽模式與規則設定</h3>
+          </div>
+
+          <div class="mode-grid">
+            <div class="form-group">
+              <label class="form-label">競賽模式</label>
+              <div class="mode-cards" id="gameModeSelector">
+                <button type="button" class="mode-card active" data-mode="solo">
+                  <div class="mode-title">⚡ 單人極速挑戰</div>
+                  <div class="mode-desc">限時答題＋Combo 連擊加分，刷新個人紀錄！</div>
+                </button>
+                <button type="button" class="mode-card" data-mode="versus">
+                  <div class="mode-title">⚔️ 雙人／分組 PK 賽</div>
+                  <div class="mode-desc">兩隊輪流作答正面對決，爭奪冠軍獎盃！</div>
+                </button>
+                <button type="button" class="mode-card" data-mode="stage">
+                  <div class="mode-title">🎤 課堂大螢幕搶答</div>
+                  <div class="mode-desc">投影口說／認證專用，點擊翻開解答並手動計分。</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="sub-settings">
+              <div class="form-group" id="versusNamesGroup" style="display: none;">
+                <label class="form-label">參賽隊伍／選手名稱</label>
+                <div class="team-inputs">
+                  <input type="text" id="teamAName" value="藍隊" maxlength="14" placeholder="隊伍 A" />
+                  <span class="vs-badge">VS</span>
+                  <input type="text" id="teamBName" value="紅隊" maxlength="14" placeholder="隊伍 B" />
+                </div>
+              </div>
+
+              <div class="form-group" id="quizFormatGroup">
+                <label class="form-label">作答題型</label>
+                <div class="segmented" id="quizFormatSelector">
+                  <button type="button" class="seg-btn active" data-format="choice_en2zh">英選中（四選一）</button>
+                  <button type="button" class="seg-btn" data-format="choice_zh2en">中選英（四選一）</button>
+                  <button type="button" class="seg-btn" data-format="choice_mix">雙向混合選擇</button>
+                  <button type="button" class="seg-btn" data-format="spelling">✍️ 拼寫／填空</button>
+                </div>
+              </div>
+
+              <div class="form-group" id="timerGroup">
+                <label class="form-label">每題限時</label>
+                <div class="segmented" id="timerSelector">
+                  <button type="button" class="seg-btn" data-time="0">不限時</button>
+                  <button type="button" class="seg-btn" data-time="10">10 秒</button>
+                  <button type="button" class="seg-btn active" data-time="15">15 秒</button>
+                  <button type="button" class="seg-btn" data-time="20">20 秒</button>
+                  <button type="button" class="seg-btn" data-time="30">30 秒</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-bar">
+            <div class="selection-preview" id="selectionPreview">
+              已選：高年級｜範圍 70–80｜單字＋句子｜10 題｜單人極速挑戰
+            </div>
+            <button type="button" id="startGameBtn" class="btn-primary-xl">
+              🚀 立即開始競賽
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: GAME ARENA -->
+    <main id="view-game" class="view">
+      <div class="arena-container">
+        <!-- Arena Header -->
+        <div class="arena-top">
+          <button type="button" id="quitGameBtn" class="btn-ghost">✕ 結束競賽</button>
+          <div class="progress-wrap">
+            <div class="progress-text">
+              <span id="arenaProgressLabel">第 1 / 10 題</span>
+              <span id="arenaMetaBadge" class="meta-badge">高年級 #70・單字</span>
+            </div>
+            <div class="progress-track">
+              <div id="arenaProgressBar" class="progress-fill" style="width: 10%;"></div>
+            </div>
+          </div>
+          <div class="timer-pill" id="arenaTimerPill">⏱️ 15s</div>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard" id="soloScoreboard">
+          <div class="score-stat">
+            <span class="stat-label">目前得分</span>
+            <span class="stat-value" id="soloScore">0</span>
+          </div>
+          <div class="score-stat">
+            <span class="stat-label">連擊 Combo</span>
+            <span class="stat-value combo" id="soloCombo">🔥 0</span>
+          </div>
+          <div class="score-stat">
+            <span class="stat-label">答對率</span>
+            <span class="stat-value" id="soloAccuracy">100%</span>
+          </div>
+        </div>
+
+        <div class="scoreboard versus" id="versusScoreboard" style="display: none;">
+          <div class="team-box team-a active" id="teamABox">
+            <div class="team-name" id="teamADisplayName">藍隊</div>
+            <div class="team-score" id="teamAScore">0</div>
+            <div class="turn-tag">輪到這隊</div>
+          </div>
+          <div class="vs-center">VS</div>
+          <div class="team-box team-b" id="teamBBox">
+            <div class="team-name" id="teamBDisplayName">紅隊</div>
+            <div class="team-score" id="teamBScore">0</div>
+            <div class="turn-tag">輪到這隊</div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <section class="question-card" id="questionCard">
+          <div class="q-type-row">
+            <span class="q-tag" id="qDirectionTag">看英文選中文</span>
+            <div class="speak-controls">
+              <button type="button" class="btn-speak" id="speakNormalBtn" title="正常語速朗讀">🔊 朗讀</button>
+              <button type="button" class="btn-speak slow" id="speakSlowBtn" title="慢速朗讀">🐢 慢速</button>
+            </div>
+          </div>
+
+          <div class="q-prompt" id="qPrompt">koala</div>
+          <div class="q-sub-hint" id="qSubHint"></div>
+
+          <!-- Multiple Choice Options -->
+          <div class="options-grid" id="optionsGrid"></div>
+
+          <!-- Spelling / Cloze Input -->
+          <div class="spelling-area" id="spellingArea" style="display: none;">
+            <div class="spelling-hint-box" id="spellingHintBox"></div>
+            <div class="spelling-input-row">
+              <input type="text" id="spellingInput" autocomplete="off" spellcheck="false" placeholder="請輸入英文單字..." />
+              <button type="button" id="spellingHintBtn" class="btn-secondary">💡 提示字母</button>
+              <button type="button" id="spellingSubmitBtn" class="btn-primary">送出答案</button>
+            </div>
+          </div>
+
+          <!-- Stage Mode Controls -->
+          <div class="stage-area" id="stageArea" style="display: none;">
+            <button type="button" id="stageRevealBtn" class="btn-primary-xl">👀 顯示中文與例句解答</button>
+            <div class="stage-answer-box" id="stageAnswerBox" style="display: none;">
+              <div class="stage-zh" id="stageAnswerZh"></div>
+              <div class="stage-extra" id="stageAnswerExtra"></div>
+              <div class="stage-judge-row">
+                <button type="button" class="btn-judge correct" id="stageCorrectBtn">✅ 答對（+100 分）</button>
+                <button type="button" class="btn-judge wrong" id="stageWrongBtn">❌ 答錯／跳過</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Feedback Banner -->
+        <div class="feedback-banner" id="feedbackBanner" style="display: none;">
+          <div class="feedback-main">
+            <span class="feedback-icon" id="feedbackIcon">✅</span>
+            <div>
+              <div class="feedback-title" id="feedbackTitle">答對了！+120 分</div>
+              <div class="feedback-detail" id="feedbackDetail"></div>
+            </div>
+          </div>
+          <button type="button" id="nextQuestionBtn" class="btn-primary">下一題 ➜</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 3: RESULTS -->
+    <main id="view-result" class="view">
+      <div class="result-container">
+        <div class="result-hero card">
+          <div class="trophy-badge" id="resultTrophy">🏆</div>
+          <h2 id="resultHeadline">競賽完成！表現太棒了！</h2>
+          <p id="resultSubline">高年級｜範圍 70–80｜共 10 題</p>
+
+          <div class="result-stats" id="resultStats"></div>
+
+          <div class="result-actions">
+            <button type="button" id="retryWrongBtn" class="btn-warning" style="display: none;">🔁 只針對錯題再戰一次</button>
+            <button type="button" id="playAgainBtn" class="btn-primary">🎮 同設定再玩一場</button>
+            <button type="button" id="backToSetupBtn" class="btn-secondary">⚙️ 返回大廳重選題目</button>
+          </div>
+        </div>
+
+        <section class="card review-card">
+          <div class="review-header">
+            <h3>📝 本場答題回顧</h3>
+            <div class="segmented small" id="reviewFilter">
+              <button type="button" class="seg-btn active" data-filter="all">全部</button>
+              <button type="button" class="seg-btn" data-filter="wrong">僅看錯題</button>
+            </div>
+          </div>
+          <div class="review-list" id="reviewList"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 4: VOCAB EXPLORER -->
+    <main id="view-explorer" class="view">
+      <section class="card explorer-toolbar">
+        <div class="explorer-controls">
+          <div class="segmented" id="explorerGradeTabs">
+            <button type="button" class="seg-btn" data-grade="low">🌱 低年級 (200)</button>
+            <button type="button" class="seg-btn" data-grade="mid">🚀 中年級 (200)</button>
+            <button type="button" class="seg-btn active" data-grade="high">👑 高年級 (200)</button>
+          </div>
+          <div class="explorer-filters">
+            <div class="num-box compact">
+              <span>編號</span>
+              <input type="number" id="expStart" min="1" max="200" value="70" />
+              <span>–</span>
+              <input type="number" id="expEnd" min="1" max="200" value="80" />
+            </div>
+            <input type="search" id="expSearch" class="search-input" placeholder="搜尋單字、中文或例句..." />
+            <button type="button" id="expResetBtn" class="btn-ghost">顯示全部 1–200</button>
+          </div>
+        </div>
+        <div class="explorer-count" id="expCountText">顯示 11 筆資料</div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-wrap">
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th style="width: 64px;">編號</th>
+                <th style="width: 170px;">單字</th>
+                <th style="width: 150px;">中文</th>
+                <th>例句與翻譯</th>
+                <th style="width: 90px;">發音</th>
+              </tr>
+            </thead>
+            <tbody id="explorerTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 5: LEADERBOARD -->
+    <main id="view-leaderboard" class="view">
+      <section class="card">
+        <div class="review-header">
+          <div>
+            <h3>🏅 本機競賽榮譽榜</h3>
+            <p class="muted-text">記錄你在各年級挑戰的最高分與準確率（儲存於本機瀏覽器）。</p>
+          </div>
+          <button type="button" id="clearLeaderboardBtn" class="btn-ghost danger">🗑️ 清除紀錄</button>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
