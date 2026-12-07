@@ -11,8 +11,8 @@
     autoSpeak: true,
     config: {
       grades: ['high'],
-      rangeStart: 70,
-      rangeEnd: 80,
+      rangeStart: 0,
+      rangeEnd: 10,
       contentType: 'both', // 'word' | 'sentence' | 'both'
       questionCount: 10,
       order: 'random', // 'random' | 'sequential'
@@ -25,21 +25,85 @@
     game: null,
     explorer: {
       grade: 'high',
-      start: 70,
-      end: 80,
+      start: 0,
+      end: 10,
       search: ''
     }
   };
 
-  // Audio Context for synthesized SFX
+  // Audio Context for synthesized SFX & Mobile Unlock
   let audioCtx = null;
+  let audioUnlocked = false;
+  let speechUnlocked = false;
+  let cachedVoices = [];
+
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const v = window.speechSynthesis.getVoices();
+    if (v && v.length > 0) cachedVoices = v;
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }
+
+  function unlockAudioAndSpeech(e) {
+    // 1. iOS 17+ AudioSession playback hint
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch {}
+
+    // 2. Unlock Web Audio API
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!audioUnlocked) {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+          if (audioCtx.state === 'running') audioUnlocked = true;
+        }
+      }
+    } catch {}
+
+    // 3. Unlock Web Speech API on first user gesture (skip if tapping a button that speaks immediately)
+    const target = e && e.target && e.target.closest ? e.target.closest('#startGameBtn, #speakNormalBtn, #speakSlowBtn, #nextQuestionBtn, .exp-speak') : null;
+    if (!speechUnlocked && !target && 'speechSynthesis' in window) {
+      try {
+        const primer = new SpeechSynthesisUtterance(' ');
+        primer.lang = 'en-US';
+        primer.volume = 0;
+        primer.rate = 10;
+        window.speechSynthesis.speak(primer);
+        speechUnlocked = true;
+      } catch {}
+    }
+  }
+
+  // Bind global first-gesture unlockers for mobile browsers
+  ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+    document.addEventListener(evt, unlockAudioAndSpeech, { passive: true });
+  });
+
   function playTone(type) {
     if (!state.soundEnabled) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
 
       const now = audioCtx.currentTime;
       const playNote = (freq, startOffset, duration, wave = 'sine', gainVal = 0.14) => {
@@ -74,17 +138,42 @@
     }
   }
 
-  // Speech Synthesis
+  // Speech Synthesis (mobile-safe)
+  let speakTimer = null;
   function speakText(text, rate = 1.0) {
     if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US';
-    utter.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
-    if (enVoice) utter.voice = enVoice;
-    window.speechSynthesis.speak(utter);
+    const synth = window.speechSynthesis;
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = null;
+    }
+
+    const doSpeak = () => {
+      if (synth.paused) synth.resume();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      utter.volume = 1;
+      loadVoices();
+      const enVoice =
+        cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase() === 'en-us') ||
+        cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith('en'));
+      if (enVoice) utter.voice = enVoice;
+      // Keep reference to prevent mobile GC before utterance finishes
+      window._activeUtterance = utter;
+      utter.onend = () => {
+        if (window._activeUtterance === utter) window._activeUtterance = null;
+      };
+      speechUnlocked = true;
+      synth.speak(utter);
+    };
+
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      speakTimer = setTimeout(doSpeak, 60);
+    } else {
+      doSpeak();
+    }
   }
 
   // Helpers
@@ -128,10 +217,10 @@
 
   // Pool Calculation
   function getNormalizedRange() {
-    let s = parseInt($('#rangeStart').value, 10) || 1;
-    let e = parseInt($('#rangeEnd').value, 10) || 200;
-    s = clamp(s, 1, 200);
-    e = clamp(e, 1, 200);
+    const rawS = parseInt($('#rangeStart').value, 10);
+    const rawE = parseInt($('#rangeEnd').value, 10);
+    const s = Number.isNaN(rawS) ? 0 : clamp(rawS, 0, 200);
+    const e = Number.isNaN(rawE) ? 200 : clamp(rawE, 0, 200);
     return s <= e ? [s, e] : [e, s];
   }
 
@@ -1073,11 +1162,13 @@
       });
     });
     $('#expStart').addEventListener('change', (e) => {
-      state.explorer.start = clamp(parseInt(e.target.value, 10) || 1, 1, 200);
+      const val = parseInt(e.target.value, 10);
+      state.explorer.start = Number.isNaN(val) ? 0 : clamp(val, 0, 200);
       renderExplorer();
     });
     $('#expEnd').addEventListener('change', (e) => {
-      state.explorer.end = clamp(parseInt(e.target.value, 10) || 200, 1, 200);
+      const val = parseInt(e.target.value, 10);
+      state.explorer.end = Number.isNaN(val) ? 200 : clamp(val, 0, 200);
       renderExplorer();
     });
     $('#expSearch').addEventListener('input', (e) => {

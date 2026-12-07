@@ -25,6 +25,14 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select {
+  touch-action: manipulation;
+  font-family: inherit;
 }
 
 body {
@@ -1183,14 +1191,228 @@ body {
   margin: 4px 0 0;
 }
 
-@media (max-width: 860px) {
-  .setup-grid,
-  .mode-grid,
-  .options-grid,
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .app-shell {
+    padding: 14px 16px 40px;
+  }
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
   .result-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile & Small Tablet (<= 768px) */
+@media (max-width: 768px) {
+  .setup-grid {
     grid-template-columns: 1fr;
   }
   .mode-cards {
     grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+}
+
+/* Mobile (<= 640px) */
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 10px 10px 32px;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    border-radius: 12px;
+  }
+  .brand-text h1 {
+    font-size: 1.02rem;
+  }
+  .brand-text p {
+    font-size: 0.72rem;
+  }
+  .top-controls {
+    gap: 6px;
+  }
+  .icon-pill {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .hero-banner {
+    padding: 16px 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .hero-banner h2 {
+    font-size: 1.28rem;
+  }
+  .hero-banner p {
+    font-size: 0.86rem;
+  }
+  .card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+  .grade-selector {
+    gap: 8px;
+  }
+  .grade-card {
+    padding: 10px 6px;
+  }
+  .grade-title {
+    font-size: 0.9rem;
+  }
+  /* Prevent iOS Safari zoom on input focus */
+  input[type="number"],
+  input[type="text"],
+  input[type="search"],
+  .num-box input[type="number"],
+  .search-input,
+  .team-inputs input,
+  .spelling-input-row input {
+    font-size: 16px;
+  }
+  .start-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .btn-primary-xl {
+    width: 100%;
+    padding: 14px 18px;
+  }
+
+  /* Arena Mobile */
+  .arena-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .arena-top .btn-ghost {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .timer-pill {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    min-width: 70px;
+  }
+  .scoreboard {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .score-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px 10px;
+    gap: 2px;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+  }
+  .stat-value {
+    font-size: 1.12rem;
+  }
+  .scoreboard.versus {
+    gap: 6px;
+  }
+  .team-box {
+    padding: 8px 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .team-name {
+    font-size: 0.86rem;
+  }
+  .team-score {
+    font-size: 1.2rem;
+  }
+  .question-card {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+  .q-type-row {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .q-prompt {
+    font-size: clamp(1.35rem, 6vw, 1.9rem);
+  }
+  .option-btn {
+    padding: 14px 12px;
+    min-height: 52px;
+    font-size: 0.98rem;
+  }
+  .spelling-input-row {
+    flex-wrap: wrap;
+  }
+  .spelling-input-row input {
+    flex: 1 1 100%;
+  }
+  .spelling-input-row button {
+    flex: 1;
+  }
+  .feedback-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+  .feedback-banner .btn-primary {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+  }
+
+  /* Explorer Mobile Cards */
+  .explorer-filters {
+    width: 100%;
+  }
+  .search-input {
+    width: 100%;
+    min-width: 0;
+  }
+  .table-wrap {
+    max-height: none;
+  }
+  .vocab-table thead {
+    display: none;
+  }
+  .vocab-table,
+  .vocab-table tbody,
+  .vocab-table tr,
+  .vocab-table td {
+    display: block;
+    width: 100%;
+  }
+  .vocab-table tr {
+    border-bottom: 2px solid var(--border);
+    padding: 10px 14px;
+  }
+  .vocab-table td {
+    border: none;
+    padding: 3px 0;
+  }
+  .vocab-table td:last-child {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
   }
 }

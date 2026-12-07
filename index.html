@@ -77,12 +77,12 @@
             <div class="range-inputs">
               <div class="num-box">
                 <span>起</span>
-                <input type="number" id="rangeStart" min="1" max="200" value="70" />
+                <input type="number" id="rangeStart" min="0" max="200" value="0" />
               </div>
               <span class="range-dash">至</span>
               <div class="num-box">
                 <span>迄</span>
-                <input type="number" id="rangeEnd" min="1" max="200" value="80" />
+                <input type="number" id="rangeEnd" min="0" max="200" value="10" />
               </div>
             </div>
             <div class="quick-chips" id="quickRangeChips">
@@ -90,7 +90,6 @@
               <button type="button" class="chip" data-start="51" data-end="100">51–100</button>
               <button type="button" class="chip" data-start="101" data-end="150">101–150</button>
               <button type="button" class="chip" data-start="151" data-end="200">151–200</button>
-              <button type="button" class="chip active" data-start="70" data-end="80">70–80</button>
               <button type="button" class="chip" data-start="1" data-end="200">全部 1–200</button>
             </div>
           </div>
@@ -357,9 +356,9 @@
           <div class="explorer-filters">
             <div class="num-box compact">
               <span>編號</span>
-              <input type="number" id="expStart" min="1" max="200" value="70" />
+              <input type="number" id="expStart" min="0" max="200" value="0" />
               <span>–</span>
-              <input type="number" id="expEnd" min="1" max="200" value="80" />
+              <input type="number" id="expEnd" min="0" max="200" value="10" />
             </div>
             <input type="search" id="expSearch" class="search-input" placeholder="搜尋單字、中文或例句..." />
             <button type="button" id="expResetBtn" class="btn-ghost">顯示全部 1–200</button>
