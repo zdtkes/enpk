@@ -9,7 +9,7 @@
   const CURRENT_STUDENT_KEY = 'eng_quiz_current_student_v1';
   const CLOUD_URL_KEY = 'eng_quiz_cloud_url_v1';
   // 選填：若老師想直接把 Google Apps Script 網址寫死，貼在下方引號內後上傳 GitHub 即可
-  const DEFAULT_CLOUD_SYNC_URL = '';
+  const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxFrXgPD2Lx_bf16-_wAmmeo0uqI8-xseEInqavbZvZXGgWQMIOEUBLDlFmmleA_E-BSw/exec';
   const SRS_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];
 
   // App State
