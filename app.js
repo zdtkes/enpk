@@ -10,6 +10,8 @@
   const CLOUD_URL_KEY = 'eng_quiz_cloud_url_v1';
   const TEACHER_UNLOCK_KEY = 'eng_quiz_teacher_unlocked_v1';
   const TEACHER_PASSCODE = '2140';
+  const SPEAK_RATE_NORMAL = 0.85;
+  const SPEAK_RATE_SLOW = 0.65;
   // 選填：若老師想直接把 Google Apps Script 網址寫死，貼在下方引號內後上傳 GitHub 即可
   const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxFrXgPD2Lx_bf16-_wAmmeo0uqI8-xseEInqavbZvZXGgWQMIOEUBLDlFmmleA_E-BSw/exec';
   const SRS_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];
@@ -62,6 +64,8 @@
   // Persistent HTML5 Audio element for reliable mobile/iOS Chrome TTS
   const ttsAudio = document.createElement('audio');
   ttsAudio.setAttribute('playsinline', '');
+  ttsAudio.setAttribute('referrerpolicy', 'no-referrer');
+  ttsAudio.referrerPolicy = 'no-referrer';
   ttsAudio.preload = 'auto';
   const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
@@ -193,29 +197,60 @@
   // Online Audio TTS Player (works on iPhone Chrome / WKWebView & all mobile browsers)
   function normalizeSpeakText(raw) {
     return String(raw || '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\uFF1F/g, '?')
+      .replace(/\u00A0/g, ' ')
       .replace(/\([^)]*\)/g, '')
       .replace(/\//g, ', ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  function playAudioTTS(text, rate = 1.0) {
+  function playAudioTTS(text, rate = SPEAK_RATE_NORMAL, allowNativeFallback = true) {
     const cleaned = normalizeSpeakText(text);
     if (!cleaned) return;
     const encoded = encodeURIComponent(cleaned);
-    // Prefer Google Translate TTS (supports full sentences & avoids Youdao 404s)
+    // Use no-referrer so Google Translate TTS accepts requests from GitHub Pages
     const primaryUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&q=${encoded}`;
     const fallbackUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`;
 
     ttsAudio.pause();
     ttsAudio.volume = 1;
+    ttsAudio.referrerPolicy = 'no-referrer';
+    try {
+      ttsAudio.preservesPitch = true;
+      ttsAudio.webkitPreservesPitch = true;
+    } catch {}
     ttsAudio.defaultPlaybackRate = rate;
     ttsAudio.playbackRate = rate;
+
+    const tryNativeFinal = () => {
+      if (allowNativeFallback && 'speechSynthesis' in window) {
+        try {
+          const synth = window.speechSynthesis;
+          synth.cancel();
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          utter.lang = 'en-US';
+          utter.rate = rate;
+          utter.volume = 1;
+          loadVoices();
+          const enVoice =
+            cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase() === 'en-us') ||
+            cachedVoices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith('en'));
+          if (enVoice) utter.voice = enVoice;
+          window._activeUtterance = utter;
+          synth.speak(utter);
+          return;
+        } catch {}
+      }
+      showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
+    };
 
     let triedFallback = false;
     const tryFallback = () => {
       if (triedFallback) {
-        showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
+        tryNativeFinal();
         return;
       }
       triedFallback = true;
@@ -223,9 +258,7 @@
       ttsAudio.playbackRate = rate;
       const fp = ttsAudio.play();
       if (fp && typeof fp.catch === 'function') {
-        fp.catch(() => {
-          showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
-        });
+        fp.catch(tryNativeFinal);
       }
     };
 
@@ -244,7 +277,7 @@
   // Hybrid Speech Synthesis (Audio TTS for iOS Chrome, Web Speech + Audio fallback elsewhere)
   let speakTimer = null;
   let fallbackTimer = null;
-  function speakText(text, rate = 1.0) {
+  function speakText(text, rate = SPEAK_RATE_NORMAL) {
     if (!text) return;
     if (speakTimer) {
       clearTimeout(speakTimer);
@@ -1355,7 +1388,7 @@
 
     // Avoid spoiling answers in zh2en, word spelling, or sentence cloze
     if (state.autoSpeak && q.direction !== 'zh2en' && q.direction !== 'spelling') {
-      speakText(q.speakText, 1.0);
+      speakText(q.speakText, SPEAK_RATE_NORMAL);
     }
 
     startQuestionTimer();
@@ -1777,7 +1810,7 @@
     }).join('');
 
     $$('.review-speak-btn').forEach(btn => {
-      btn.addEventListener('click', () => speakText(btn.dataset.text, 1.0));
+      btn.addEventListener('click', () => speakText(btn.dataset.text, SPEAK_RATE_NORMAL));
     });
   }
 
@@ -1885,7 +1918,7 @@
     }).join('');
 
     $$('.exp-speak').forEach(btn => {
-      btn.addEventListener('click', () => speakText(btn.dataset.text, 1.0));
+      btn.addEventListener('click', () => speakText(btn.dataset.text, SPEAK_RATE_NORMAL));
     });
   }
 
@@ -2317,11 +2350,11 @@
     // Speak buttons in Arena
     $('#speakNormalBtn').addEventListener('click', () => {
       if (!state.game) return;
-      speakText(state.game.questions[state.game.index].speakText, 1.0);
+      speakText(state.game.questions[state.game.index].speakText, SPEAK_RATE_NORMAL);
     });
     $('#speakSlowBtn').addEventListener('click', () => {
       if (!state.game) return;
-      speakText(state.game.questions[state.game.index].speakText, 0.72);
+      speakText(state.game.questions[state.game.index].speakText, SPEAK_RATE_SLOW);
     });
 
     // Spelling controls
