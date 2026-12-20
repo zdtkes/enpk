@@ -8,6 +8,8 @@
   const STUDENTS_KEY = 'eng_quiz_students_v1';
   const CURRENT_STUDENT_KEY = 'eng_quiz_current_student_v1';
   const CLOUD_URL_KEY = 'eng_quiz_cloud_url_v1';
+  const TEACHER_UNLOCK_KEY = 'eng_quiz_teacher_unlocked_v1';
+  const TEACHER_PASSCODE = '2140';
   // 選填：若老師想直接把 Google Apps Script 網址寫死，貼在下方引號內後上傳 GitHub 即可
   const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxFrXgPD2Lx_bf16-_wAmmeo0uqI8-xseEInqavbZvZXGgWQMIOEUBLDlFmmleA_E-BSw/exec';
   const SRS_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];
@@ -189,11 +191,21 @@
   }
 
   // Online Audio TTS Player (works on iPhone Chrome / WKWebView & all mobile browsers)
+  function normalizeSpeakText(raw) {
+    return String(raw || '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\//g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function playAudioTTS(text, rate = 1.0) {
-    if (!text) return;
-    const encoded = encodeURIComponent(text.trim());
-    const primaryUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`;
-    const fallbackUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&q=${encoded}`;
+    const cleaned = normalizeSpeakText(text);
+    if (!cleaned) return;
+    const encoded = encodeURIComponent(cleaned);
+    // Prefer Google Translate TTS (supports full sentences & avoids Youdao 404s)
+    const primaryUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&q=${encoded}`;
+    const fallbackUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`;
 
     ttsAudio.pause();
     ttsAudio.volume = 1;
@@ -201,15 +213,23 @@
     ttsAudio.playbackRate = rate;
 
     let triedFallback = false;
-    ttsAudio.onerror = () => {
-      if (!triedFallback) {
-        triedFallback = true;
-        ttsAudio.src = fallbackUrl;
-        ttsAudio.playbackRate = rate;
-        ttsAudio.play().catch(() => {});
+    const tryFallback = () => {
+      if (triedFallback) {
+        showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
+        return;
+      }
+      triedFallback = true;
+      ttsAudio.src = fallbackUrl;
+      ttsAudio.playbackRate = rate;
+      const fp = ttsAudio.play();
+      if (fp && typeof fp.catch === 'function') {
+        fp.catch(() => {
+          showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
+        });
       }
     };
 
+    ttsAudio.onerror = tryFallback;
     ttsAudio.src = primaryUrl;
     ttsAudio.onloadedmetadata = () => {
       try { ttsAudio.playbackRate = rate; } catch {}
@@ -217,16 +237,7 @@
     ttsAudioUnlocked = true;
     const p = ttsAudio.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        if (!triedFallback) {
-          triedFallback = true;
-          ttsAudio.src = fallbackUrl;
-          ttsAudio.playbackRate = rate;
-          ttsAudio.play().catch(() => {
-            showToast('無法播放語音，請確認網路連線與裝置靜音開關。', true);
-          });
-        }
-      });
+      p.catch(tryFallback);
     }
   }
 
@@ -794,8 +805,35 @@
     return shuffle(pool).sort((a, b) => getPriority(a) - getPriority(b));
   }
 
+  // Teacher Password Gate
+  function isTeacherUnlocked() {
+    try {
+      return sessionStorage.getItem(TEACHER_UNLOCK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function openTeacherAuthModal() {
+    $('#teacherPwdInput').value = '';
+    $('#teacherPwdError').hidden = true;
+    $('#teacherAuthModal').hidden = false;
+    setTimeout(() => $('#teacherPwdInput').focus(), 40);
+  }
+
+  function closeTeacherAuthModal() {
+    $('#teacherAuthModal').hidden = true;
+    $('#teacherPwdInput').value = '';
+    $('#teacherPwdError').hidden = true;
+  }
+
   // View Switching
   function switchView(viewName) {
+    if (viewName === 'teacher' && !isTeacherUnlocked()) {
+      openTeacherAuthModal();
+      return;
+    }
+
     $$('.view').forEach(v => v.classList.remove('active'));
     const target = $(`#view-${viewName}`);
     if (target) target.classList.add('active');
@@ -2359,6 +2397,10 @@
         closeStudentDetailModal();
         return;
       }
+      if (!$('#teacherAuthModal').hidden && e.key === 'Escape') {
+        closeTeacherAuthModal();
+        return;
+      }
       if (!$('#view-game').classList.contains('active') || !state.game) return;
       const g = state.game;
       const q = g.questions[g.index];
@@ -2521,6 +2563,31 @@
     $('#detailCloseBtn').addEventListener('click', closeStudentDetailModal);
     $('#studentDetailModal').addEventListener('click', (e) => {
       if (e.target === $('#studentDetailModal')) closeStudentDetailModal();
+    });
+
+    // Teacher Password Gate bindings
+    $('#teacherAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = ($('#teacherPwdInput').value || '').trim();
+      if (input === TEACHER_PASSCODE) {
+        try { sessionStorage.setItem(TEACHER_UNLOCK_KEY, '1'); } catch {}
+        closeTeacherAuthModal();
+        switchView('teacher');
+        showToast('已解鎖教師後台');
+      } else {
+        $('#teacherPwdError').hidden = false;
+        $('#teacherPwdInput').select();
+      }
+    });
+    $('#teacherAuthCancelBtn').addEventListener('click', closeTeacherAuthModal);
+    $('#teacherAuthModal').addEventListener('click', (e) => {
+      if (e.target === $('#teacherAuthModal')) closeTeacherAuthModal();
+    });
+    $('#lockTeacherBtn').addEventListener('click', () => {
+      try { sessionStorage.removeItem(TEACHER_UNLOCK_KEY); } catch {}
+      stopCloudAutoRefresh();
+      switchView('setup');
+      showToast('已鎖定教師後台');
     });
 
     // Cloud Sync bindings

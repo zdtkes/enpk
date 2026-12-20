@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F5C4D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F5C4D'/%3E%3Cpath d='M10 11H8.5a2 2 0 0 0 0 4H10m12-4h1.5a2 2 0 0 1 0 4H22M9 24h14m-9-6v3m4-3v3m4-13H10v5a6 6 0 0 0 12 0V8Z' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>英語認證大挑戰｜低中高年級單字與句子競賽平台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -507,6 +508,7 @@
           <div class="teacher-actions">
             <button type="button" id="cloudRefreshBtn" class="btn-secondary" disabled>立即同步全班成績</button>
             <button type="button" id="copyStudentLinkBtn" class="btn-secondary" disabled>複製學生專用連結</button>
+            <button type="button" id="lockTeacherBtn" class="btn-ghost">鎖定後台</button>
             <label class="auto-refresh-toggle">
               <input type="checkbox" id="cloudAutoRefreshChk" disabled />
               <span>每 30 秒自動更新</span>
@@ -661,6 +663,24 @@
       </div>
       <div id="detailWeakWords" class="detail-section"></div>
       <div id="detailSessions" class="detail-section"></div>
+    </div>
+  </div>
+
+  <!-- Teacher Password Modal -->
+  <div id="teacherAuthModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="teacherAuthTitle">
+      <h3 id="teacherAuthTitle">教師後台驗證</h3>
+      <p>請輸入教師管理密碼以檢視班級學習狀況與成績。</p>
+      <form id="teacherAuthForm">
+        <div class="form-group">
+          <input type="password" id="teacherPwdInput" class="text-input" inputmode="numeric" maxlength="12" placeholder="請輸入密碼" autocomplete="off" required />
+          <p class="field-error" id="teacherPwdError" hidden>密碼錯誤，請重新輸入。</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="teacherAuthCancelBtn" class="btn-secondary">取消</button>
+          <button type="submit" class="btn-primary">解鎖進入</button>
+        </div>
+      </form>
     </div>
   </div>
 
