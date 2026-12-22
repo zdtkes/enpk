@@ -7,7 +7,7 @@
   const SRS_KEY = 'eng_quiz_srs_v1';
   const STUDENTS_KEY = 'eng_quiz_students_v1';
   const CURRENT_STUDENT_KEY = 'eng_quiz_current_student_v1';
-  const CLOUD_URL_KEY = 'eng_quiz_cloud_url_v1';
+  const CLOUD_URL_KEY = 'eng_quiz_cloud_url_v2';
   const TEACHER_UNLOCK_KEY = 'eng_quiz_teacher_unlocked_v1';
   const TEACHER_PASSCODE = '2140';
   const SPEAK_RATE_NORMAL = 0.85;
@@ -2187,7 +2187,11 @@
     try {
       const data = await pkPostJson({ action: 'createRoom', code, host: hostPlayer, config, questions });
       if (!data || !data.ok) {
-        throw new Error((data && data.error) || '後端尚未支援 PK 房間，請重新部署最新版 cloud-sync/Code.gs');
+        const rawErr = String((data && data.error) || '');
+        if (/Invalid action|Unknown action/i.test(rawErr)) {
+          throw new Error('雲端後端還是舊版 Code.gs，請覆蓋貼上最新 cloud-sync/Code.gs 並部署「新版本」。');
+        }
+        throw new Error(rawErr || '後端尚未支援 PK 房間，請重新部署最新版 cloud-sync/Code.gs');
       }
       state.pk.code = code;
       state.pk.role = 'host';
