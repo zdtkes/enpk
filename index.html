@@ -42,6 +42,14 @@
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>
           <span>題庫預習</span>
         </button>
+        <button type="button" class="nav-btn" data-view="pk">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+          <span>連線 PK</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="progress">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+          <span>我的狀態</span>
+        </button>
         <button type="button" class="nav-btn" data-view="leaderboard">
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
           <span>榮譽榜</span>
@@ -314,7 +322,7 @@
           <div class="team-box team-a active" id="teamABox">
             <div>
               <div class="team-name" id="teamADisplayName">藍隊</div>
-              <div class="turn-tag">輪到此隊</div>
+              <div class="turn-tag" id="teamATurnTag">輪到此隊</div>
             </div>
             <div class="team-score" id="teamAScore">0</div>
           </div>
@@ -322,9 +330,30 @@
           <div class="team-box team-b" id="teamBBox">
             <div>
               <div class="team-name" id="teamBDisplayName">紅隊</div>
-              <div class="turn-tag">輪到此隊</div>
+              <div class="turn-tag" id="teamBTurnTag">輪到此隊</div>
             </div>
             <div class="team-score" id="teamBScore">0</div>
+          </div>
+        </div>
+
+        <!-- Online PK Live Race Strip -->
+        <div class="pk-live-strip" id="pkLiveStrip" hidden>
+          <div class="pk-racer me">
+            <div class="pk-racer-head">
+              <span class="pk-racer-name" id="pkMeName">我</span>
+              <span class="pk-racer-score" id="pkMeScore">0 分</span>
+            </div>
+            <div class="pk-track"><div class="pk-fill me" id="pkMeBar" style="width: 0%;"></div></div>
+            <div class="pk-racer-meta" id="pkMeProgress">0 / 10 題</div>
+          </div>
+          <div class="pk-room-pill" id="pkLiveRoomBadge">#0000</div>
+          <div class="pk-racer opp">
+            <div class="pk-racer-head">
+              <span class="pk-racer-name" id="pkOppName">對手</span>
+              <span class="pk-racer-score" id="pkOppScore">0 分</span>
+            </div>
+            <div class="pk-track"><div class="pk-fill opp" id="pkOppBar" style="width: 0%;"></div></div>
+            <div class="pk-racer-meta" id="pkOppProgress">0 / 10 題</div>
           </div>
         </div>
 
@@ -498,6 +527,208 @@
       </section>
     </main>
 
+    <!-- VIEW: STUDENT PERSONAL LEARNING STATUS -->
+    <main id="view-progress" class="view">
+      <section class="card empty-state-card" id="progressGuestState">
+        <div class="empty-state">
+          <h4>尚未登入學生帳號</h4>
+          <p>登入你的年級、班級與姓名後，就能隨時查看自己的熟練度、常錯單字與練習紀錄。</p>
+          <button type="button" id="progressLoginBtn" class="btn-primary-xl">立即登入查看狀態</button>
+        </div>
+      </section>
+
+      <div id="progressContent" hidden>
+        <section class="card progress-hero-card">
+          <div class="progress-hero-main">
+            <div class="student-avatar" id="progAvatar">A</div>
+            <div>
+              <h2 id="progStudentTitle">王小明</h2>
+              <p class="muted-text" id="progStudentMeta">高年級｜五年甲班 12 號</p>
+            </div>
+          </div>
+          <div class="teacher-actions">
+            <button type="button" id="progSyncBtn" class="btn-secondary">同步雲端紀錄</button>
+            <button type="button" id="progSwitchBtn" class="btn-ghost">切換帳號</button>
+          </div>
+        </section>
+
+        <div class="teacher-kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">累計練習場次</span>
+            <span class="kpi-value" id="progSessionsCount">0</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">累計作答題數</span>
+            <span class="kpi-value" id="progQuestionsCount">0</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">平均正確率</span>
+            <span class="kpi-value" id="progAvgAcc">—</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">待複習題數</span>
+            <span class="kpi-value danger" id="progDueCount">0</span>
+          </div>
+        </div>
+
+        <section class="card progress-bar-card">
+          <div class="review-header">
+            <div>
+              <h3 id="progMasteryTitle">高年級認證熟練度</h3>
+              <p class="muted-text" id="progMasterySub">共 200 個認證單字，持續練習提升熟練比例。</p>
+            </div>
+            <button type="button" id="progPracticeWeakBtn" class="btn-primary" disabled>專練待加強單字</button>
+          </div>
+          <div class="stacked-bar" id="progStackedBar" aria-label="單字熟練度分佈">
+            <div class="stacked-seg mastered" id="progSegMastered" style="width: 0%;"></div>
+            <div class="stacked-seg learning" id="progSegLearning" style="width: 0%;"></div>
+            <div class="stacked-seg weak" id="progSegWeak" style="width: 0%;"></div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot mastered"></i>已熟練 <strong id="progCntMastered">0</strong></span>
+            <span class="legend-item"><i class="dot learning"></i>學習中 <strong id="progCntLearning">0</strong></span>
+            <span class="legend-item"><i class="dot weak"></i>待加強 <strong id="progCntWeak">0</strong></span>
+            <span class="legend-item"><i class="dot unseen"></i>未練習 <strong id="progCntUnseen">200</strong></span>
+          </div>
+        </section>
+
+        <div class="progress-two-col">
+          <section class="card">
+            <div class="review-header">
+              <h3>我的高頻常錯單字</h3>
+            </div>
+            <div id="progWeakWordsList"></div>
+          </section>
+
+          <section class="card">
+            <div class="review-header">
+              <h3>最近練習紀錄</h3>
+            </div>
+            <div id="progRecentSessions"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW: CROSS-TABLET ONLINE PK BATTLE -->
+    <main id="view-pk" class="view">
+      <div class="pk-shell">
+        <div class="card pk-banner" id="pkCloudWarning" hidden>
+          <div>
+            <h4>尚未連線至雲端同步後端</h4>
+            <p class="muted-text">跨平板 PK 需要連線 Google Apps Script。請由老師在「教師後台」確認雲端網址，並使用新版 <code>cloud-sync/Code.gs</code> 重新部署。</p>
+          </div>
+        </div>
+
+        <!-- Step A: Create or Join -->
+        <div class="setup-grid" id="pkLobbyGrid">
+          <section class="card">
+            <div class="card-header">
+              <span class="step-num">A</span>
+              <h3>建立 PK 房間（房主）</h3>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pkHostNameInput">你的顯示名稱</label>
+              <input type="text" id="pkHostNameInput" class="text-input" maxlength="16" placeholder="登入學生會自動帶入" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">對戰年級</label>
+              <div class="segmented small" id="pkGradeSelector">
+                <button type="button" class="seg-btn" data-grade="low">低年級</button>
+                <button type="button" class="seg-btn" data-grade="mid">中年級</button>
+                <button type="button" class="seg-btn active" data-grade="high">高年級</button>
+              </div>
+            </div>
+            <div class="login-row">
+              <div class="form-group">
+                <label class="form-label" for="pkRangeStart">起始編號</label>
+                <input type="number" id="pkRangeStart" class="text-input" min="0" max="200" value="0" inputmode="numeric" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pkRangeEnd">結束編號</label>
+                <input type="number" id="pkRangeEnd" class="text-input" min="0" max="200" value="10" inputmode="numeric" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">出題內容</label>
+              <div class="segmented small" id="pkContentSelector">
+                <button type="button" class="seg-btn" data-type="word">只考單字</button>
+                <button type="button" class="seg-btn" data-type="sentence">只考句子</button>
+                <button type="button" class="seg-btn active" data-type="both">單字＋句子</button>
+              </div>
+            </div>
+            <div class="login-row">
+              <div class="form-group">
+                <label class="form-label" for="pkCountSelect">題數</label>
+                <select id="pkCountSelect" class="select-input full">
+                  <option value="5">5 題</option>
+                  <option value="10" selected>10 題</option>
+                  <option value="15">15 題</option>
+                  <option value="20">20 題</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pkTimeSelect">每題限時</label>
+                <select id="pkTimeSelect" class="select-input full">
+                  <option value="10">10 秒</option>
+                  <option value="15" selected>15 秒</option>
+                  <option value="20">20 秒</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="pkCreateRoomBtn" class="btn-primary-xl full-width">建立房間產生房號</button>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <span class="step-num">B</span>
+              <h3>輸入房號加入（對手）</h3>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pkGuestNameInput">你的顯示名稱</label>
+              <input type="text" id="pkGuestNameInput" class="text-input" maxlength="16" placeholder="登入學生會自動帶入" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pkJoinCodeInput">4 位數房號</label>
+              <input type="text" id="pkJoinCodeInput" class="text-input pk-code-input" inputmode="numeric" maxlength="4" placeholder="例如 4829" />
+            </div>
+            <button type="button" id="pkJoinRoomBtn" class="btn-primary-xl full-width">加入房間準備對戰</button>
+            <p class="pk-note">兩台平板或手機將同步收到同一組題目與選項，答完所有題目後自動揭曉冠軍並記錄到各自帳號！</p>
+          </section>
+        </div>
+
+        <!-- Step B: Waiting Room -->
+        <section class="card pk-waiting-card" id="pkWaitingCard" hidden>
+          <div class="pk-wait-head">
+            <span class="pk-status-pill" id="pkWaitStatusText">等待對手加入中...</span>
+            <div class="pk-room-code-display">
+              <span class="pk-code-label">對戰房號</span>
+              <strong id="pkRoomCodeText">0000</strong>
+            </div>
+            <p class="muted-text" id="pkWaitConfigText">高年級｜範圍 0–10｜10 題｜15 秒</p>
+          </div>
+
+          <div class="pk-versus-players">
+            <div class="pk-player-card active">
+              <span class="pk-role-tag">房主</span>
+              <div class="pk-player-name" id="pkWaitHostName">—</div>
+            </div>
+            <div class="vs-center">VS</div>
+            <div class="pk-player-card" id="pkWaitGuestCard">
+              <span class="pk-role-tag">對手</span>
+              <div class="pk-player-name" id="pkWaitGuestName">等待加入...</div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" id="pkCopyLinkBtn" class="btn-secondary">複製對戰邀請連結</button>
+            <button type="button" id="pkStartBattleBtn" class="btn-primary-xl" hidden disabled>開始對戰</button>
+            <button type="button" id="pkLeaveRoomBtn" class="btn-ghost danger">離開房間</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
     <!-- VIEW 6: TEACHER DASHBOARD -->
     <main id="view-teacher" class="view">
       <section class="card cloud-sync-card">
@@ -524,14 +755,38 @@
         <p class="cloud-hint" id="cloudHintText">設定完成後，學生在自己手機／平板登入練習，老師電腦會即時同步看到全班成績。部署教學請見專案內的 <code>cloud-sync/SETUP.md</code>。</p>
       </section>
 
+      <!-- Grade Split Overview Cards (convenient for each grade/class teacher) -->
+      <div class="teacher-grade-tabs" id="teacherGradeTabs" role="tablist" aria-label="年級分區">
+        <button type="button" class="grade-tab-card active" data-grade="all" role="tab" aria-selected="true">
+          <div class="gt-top"><span class="gt-label">全部年級</span><span class="gt-code">ALL</span></div>
+          <div class="gt-num" id="gtAllStudents">0 人</div>
+          <div class="gt-sub" id="gtAllMeta">0 個班級・正確率 —</div>
+        </button>
+        <button type="button" class="grade-tab-card" data-grade="low" role="tab" aria-selected="false">
+          <div class="gt-top"><span class="gt-label">低年級</span><span class="gt-code">L1</span></div>
+          <div class="gt-num" id="gtLowStudents">0 人</div>
+          <div class="gt-sub" id="gtLowMeta">0 個班級・正確率 —</div>
+        </button>
+        <button type="button" class="grade-tab-card" data-grade="mid" role="tab" aria-selected="false">
+          <div class="gt-top"><span class="gt-label">中年級</span><span class="gt-code">M2</span></div>
+          <div class="gt-num" id="gtMidStudents">0 人</div>
+          <div class="gt-sub" id="gtMidMeta">0 個班級・正確率 —</div>
+        </button>
+        <button type="button" class="grade-tab-card" data-grade="high" role="tab" aria-selected="false">
+          <div class="gt-top"><span class="gt-label">高年級</span><span class="gt-code">H3</span></div>
+          <div class="gt-num" id="gtHighStudents">0 人</div>
+          <div class="gt-sub" id="gtHighMeta">0 個班級・正確率 —</div>
+        </button>
+      </div>
+
       <section class="card teacher-header-card">
         <div class="review-header">
           <div>
-            <h3>班級學習狀況後台</h3>
-            <p class="muted-text">依年級與班級檢視所有學生的練習次數、正確率、熟練度與常錯單字（本機儲存，可匯出／匯入合併）。</p>
+            <h3 id="teacherActiveHeading">全部年級 — 班級學習總覽</h3>
+            <p class="muted-text">點選上方年級卡片或下方班級膠囊，即可快速切換檢視各班成績與待加強名單。</p>
           </div>
           <div class="teacher-actions">
-            <button type="button" id="exportCsvBtn" class="btn-secondary">匯出 CSV</button>
+            <button type="button" id="exportCsvBtn" class="btn-secondary">匯出篩選 CSV</button>
             <button type="button" id="exportJsonBtn" class="btn-secondary">備份 JSON</button>
             <label class="btn-secondary file-btn" for="importJsonInput">
               匯入合併
@@ -540,8 +795,10 @@
           </div>
         </div>
 
+        <div class="class-cards-strip" id="teacherClassCardsStrip"></div>
+
         <div class="teacher-filters">
-          <div class="segmented small" id="teacherGradeFilter">
+          <div class="segmented small" id="teacherGradeFilter" hidden>
             <button type="button" class="seg-btn active" data-grade="all">全部年級</button>
             <button type="button" class="seg-btn" data-grade="low">低年級</button>
             <button type="button" class="seg-btn" data-grade="mid">中年級</button>

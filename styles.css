@@ -2028,22 +2028,409 @@ input:focus-visible,
   font-size: 0.78rem;
 }
 
+.full-width { width: 100%; }
+.select-input.full { width: 100%; }
+
+/* Student Personal Learning Status */
+.progress-hero-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.progress-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.student-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--accent-primary);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.progress-hero-main h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.progress-bar-card {
+  margin-bottom: 14px;
+}
+
+.stacked-bar {
+  display: flex;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  margin: 12px 0;
+}
+
+.stacked-seg {
+  height: 100%;
+  transition: width 360ms var(--ease);
+}
+
+.stacked-seg.mastered { background: var(--status-success); }
+.stacked-seg.learning { background: var(--accent-highlight); }
+.stacked-seg.weak { background: var(--status-danger); }
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.mastered { background: var(--status-success); }
+.dot.learning { background: var(--accent-highlight); }
+.dot.weak { background: var(--status-danger); }
+.dot.unseen { background: var(--border-strong); }
+
+.progress-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Teacher Grade-Split Overview Tabs & Class Strip */
+.teacher-grade-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.grade-tab-card {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.grade-tab-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.grade-tab-card.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.gt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.gt-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.gt-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.grade-tab-card.active .gt-code {
+  color: var(--accent-primary);
+}
+
+.gt-num {
+  font-family: var(--font-mono);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.class-cards-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.class-cards-strip:empty {
+  display: none;
+}
+
+.class-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+}
+
+.class-pill-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.class-pill-btn.active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.class-pill-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cross-Tablet Online PK Battle */
+.pk-shell {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.pk-banner {
+  margin-bottom: 16px;
+  border-color: rgba(194, 120, 3, 0.35);
+  background: var(--accent-highlight-soft);
+}
+
+.pk-banner h4 {
+  margin: 0 0 4px;
+  font-size: 0.96rem;
+  color: var(--accent-highlight);
+}
+
+.pk-code-input {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  letter-spacing: 0.28em;
+  text-align: center;
+  padding: 14px;
+}
+
+.pk-note {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.pk-waiting-card {
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pk-status-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.pk-room-code-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pk-code-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pk-room-code-display strong {
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  letter-spacing: 0.2em;
+  color: var(--accent-primary);
+  line-height: 1.15;
+}
+
+.pk-versus-players {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.pk-player-card {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 18px 14px;
+  background: var(--bg-subtle);
+}
+
+.pk-player-card.active {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.pk-role-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.pk-player-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* PK Live Race Strip inside Arena */
+.pk-live-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.pk-live-strip[hidden] {
+  display: none;
+}
+
+.pk-racer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.pk-racer-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pk-racer-score {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-track {
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.pk-fill {
+  height: 100%;
+  transition: width 260ms var(--ease);
+}
+.pk-fill.me { background: var(--accent-primary); }
+.pk-fill.opp { background: var(--accent-highlight); }
+
+.pk-racer-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-room-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
 /* Tablet (<= 1024px) */
 @media (max-width: 1024px) {
   .app-shell { padding: 14px 16px 40px; }
   .mode-grid { grid-template-columns: 1fr; }
   .result-stats,
-  .teacher-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .teacher-kpi-grid,
+  .teacher-grade-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Small Tablet & Large Mobile (<= 768px) */
 @media (max-width: 768px) {
-  .setup-grid, .mode-cards, .options-grid { grid-template-columns: 1fr; }
+  .setup-grid, .mode-cards, .options-grid, .progress-two-col { grid-template-columns: 1fr; }
   .topbar { padding: 12px 14px; gap: 10px; }
-  .nav-tabs { order: 3; width: 100%; }
-  .nav-btn { flex: 1; padding: 8px 6px; font-size: 0.84rem; }
+  .nav-tabs { order: 3; width: 100%; overflow-x: auto; }
+  .nav-btn { flex: 1; min-width: max-content; padding: 8px 10px; font-size: 0.82rem; }
   .intro-stats { width: 100%; justify-content: space-between; }
   .intro-stat-item { align-items: flex-start; }
+  .pk-live-strip { grid-template-columns: 1fr 1fr; }
+  .pk-room-pill { display: none; }
 }
 
 /* Mobile (<= 640px) */
